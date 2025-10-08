@@ -38,7 +38,7 @@ function App(array $roots = [], array $options = []): App
             'content' => $base.'/content',
         ], $roots),
         'options' => array_merge([
-            'beebmx.kirby-summary' => require dirname(__DIR__).'/extensions/options.php',
+            'beebmx.x-ray' => require dirname(__DIR__).'/extensions/options.php',
         ], $options),
         'areas' => require dirname(__DIR__).'/extensions/areas.php',
     ]);
