@@ -2,6 +2,10 @@
 
 All notable changes to `X-Ray` will be documented in this file.
 
+## 1.0.5 - 2025-11-05
+
+- Added FUNDING.yml
+
 ## 1.0.4 - 2025-10-07
 
 - Fixed an error with hooks
