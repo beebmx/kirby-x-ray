@@ -1,0 +1,46 @@
+/* rows linked to the pie chart */
+.k-x-ray-row.is-hovered > td {
+  background: light-dark(var(--color-gray-200), var(--color-gray-800));
+}
+
+/* rows fade in when the list changes, rows that leave are removed right away */
+@media (prefers-reduced-motion: no-preference) {
+  .k-x-ray-row > td {
+    transition: background-color 0.15s;
+  }
+  .k-x-ray-row-enter-active {
+    transition:
+      opacity 0.25s ease-out,
+      transform 0.25s ease-out;
+    transition-delay: calc(var(--index, 0) * 25ms);
+  }
+  .k-x-ray-row-enter-from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+/* resource names that open their X-Ray or Panel view */
+.k-x-ray-link {
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.k-x-ray-link:not(:disabled):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.k-x-ray-link:focus-visible {
+  outline: var(--outline);
+  border-radius: var(--rounded-sm);
+}
+.k-x-ray-row-empty > td {
+  text-align: center;
+  color: var(--color-text-dimmed);
+}

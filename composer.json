@@ -3,7 +3,7 @@
   "description": "X-Ray provides a comprehensive overview of the content present on your site and individual pages, allowing you to inspect and evaluate them at a glance.",
   "license": "MIT",
   "type": "kirby-plugin",
-  "version": "1.0.5",
+  "version": "2.0.0",
   "homepage": "https://github.com/beebmx/kirby-x-ray",
   "keywords": [
     "xray",
@@ -11,7 +11,8 @@
     "stats",
     "kirby",
     "kirby-plugin",
-    "kirby5"
+    "kirby5",
+    "kirby6"
   ],
   "authors": [
     {
@@ -20,13 +21,14 @@
     }
   ],
   "require": {
-    "getkirby/composer-installer": "^1.2"
+    "php": "~8.4.0 || ~8.5.0 || ~8.6.0",
+    "getkirby/composer-installer": "^1.2.1"
   },
   "require-dev": {
-    "getkirby/cms": "^5.0",
-    "laravel/pint": "^1.0",
-    "pestphp/pest": "^3.8",
-    "spatie/ray": "^1.0"
+    "getkirby/cms": "^6.0",
+    "laravel/pint": "^1.32",
+    "pestphp/pest": "^5.3",
+    "spatie/ray": "^1.48"
   },
   "config": {
     "allow-plugins": {
@@ -48,6 +50,9 @@
     "test": "vendor/bin/pest"
   },
   "extra": {
+    "kirby": {
+      "compatible": "^6.0"
+    },
     "kirby-cms-path": false,
     "kirby-plugin-path": "tests/Fixtures/site/plugins"
   },

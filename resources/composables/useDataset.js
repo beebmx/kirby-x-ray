@@ -1,52 +1,55 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import { locale } from '../utils/format'
+
+// shared palette of the charts, tables and legends
+export const color = {
+  files: {
+    base: '--color-blue-750',
+    hover: '--color-gray-400',
+  },
+  pages: {
+    base: '--color-green-700',
+    hover: '--color-gray-400',
+  },
+  page: {
+    base: '--color-green-400',
+    hover: '--color-gray-400',
+  },
+  archive: {
+    base: '--color-purple-600',
+    hover: '--color-gray-400',
+  },
+  audio: {
+    base: '--color-pink-600',
+    hover: '--color-gray-400',
+  },
+  code: {
+    base: '--color-red-600',
+    hover: '--color-gray-400',
+  },
+  document: {
+    base: '--color-blue-550',
+    hover: '--color-gray-400',
+  },
+  image: {
+    base: '--color-orange-600',
+    hover: '--color-gray-400',
+  },
+  other: {
+    base: '--color-gray-800',
+    hover: '--color-gray-400',
+  },
+  video: {
+    base: '--color-aqua-800',
+    hover: '--color-gray-400',
+  },
+}
 
 export function useDataset(props) {
-  const color = {
-    files: {
-      base: '--color-blue-750',
-      hover: '--color-gray-400',
-    },
-    pages: {
-      base: '--color-green-700',
-      hover: '--color-gray-400',
-    },
-    page: {
-      base: '--color-green-400',
-      hover: '--color-gray-400',
-    },
-    archive: {
-      base: '--color-purple-600',
-      hover: '--color-gray-400',
-    },
-    audio: {
-      base: '--color-pink-600',
-      hover: '--color-gray-400',
-    },
-    code: {
-      base: '--color-red-600',
-      hover: '--color-gray-400',
-    },
-    document: {
-      base: '--color-blue-550',
-      hover: '--color-gray-400',
-    },
-    image: {
-      base: '--color-orange-600',
-      hover: '--color-gray-400',
-    },
-    other: {
-      base: '--color-gray-800',
-      hover: '--color-gray-400',
-    },
-    video: {
-      base: '--color-aqua-800',
-      hover: '--color-gray-400',
-    },
-  }
-
-  const filterBy = ref(props.value)
+  const filterBy = computed(() => props.modelValue)
   const search = ref(null)
   const sort = ref('desc')
+  const sortBy = ref('size')
 
   const meta = computed(() => ({
     all: {
@@ -152,7 +155,7 @@ export function useDataset(props) {
     })),
   )
 
-  const all = computed(() => [...pages.value, ...files.value].sort((a, b) => b.size - a.size))
+  const all = computed(() => [...pages.value, ...files.value])
 
   const dataset = computed(() => {
     const data = {
@@ -162,14 +165,22 @@ export function useDataset(props) {
       pages: pages.value,
     }
 
-    return data[filterBy.value] || []
+    return data[filterBy.value] ?? files.value.filter((file) => file.type === filterBy.value)
   })
 
-  const parsed = computed(() => {
-    const data = sort?.value === 'asc' ? dataset.value.sort((a, b) => a.size - b.size) : dataset.value.sort((a, b) => b.size - a.size)
+  const total = computed(() => dataset.value.reduce((sum, item) => sum + (item.size || 0), 0))
 
-    if (search?.value) {
-      return data.filter((item) => item.label.toLowerCase().includes(search.value.toLowerCase()))
+  const parsed = computed(() => {
+    const direction = sort.value === 'asc' ? 1 : -1
+    const data = dataset.value.map((item) => ({ ...item, share: total.value > 0 ? (item.size || 0) / total.value : 0 })).sort((a, b) => direction * compare(a, b, sortBy.value))
+
+    if (search.value) {
+      const query = search.value.toLowerCase()
+      return data.filter((item) =>
+        String(item.label ?? '')
+          .toLowerCase()
+          .includes(query),
+      )
     }
 
     return data
@@ -178,12 +189,17 @@ export function useDataset(props) {
   const chunks = computed(() => parsed.value.slice((props.current - 1) * props.limit, props.current * props.limit))
   const length = computed(() => parsed.value.length)
 
-  watch(
-    () => props.value,
-    (value) => {
-      filterBy.value = value
-    },
-  )
+  // clicking the active column flips the direction,
+  // a new column starts with the largest sizes or from A to Z
+  function sortOn(column) {
+    if (sortBy.value === column) {
+      sort.value = sort.value === 'asc' ? 'desc' : 'asc'
+    } else {
+      sortBy.value = column
+      sort.value = column === 'size' ? 'desc' : 'asc'
+    }
+  }
+
   return {
     chunks,
     dataset,
@@ -191,10 +207,46 @@ export function useDataset(props) {
     options,
     search,
     sort,
+    sortBy,
+    sortOn,
+    total,
   }
 }
 
-function getColor(color, opacity = 1) {
+function compare(a, b, column) {
+  const text = (value) => String(value ?? '')
+  const collator = new Intl.Collator(locale(), { numeric: true, sensitivity: 'base' })
+
+  if (column === 'label') {
+    return collator.compare(text(a.label), text(b.label)) || a.size - b.size
+  }
+
+  if (column === 'type') {
+    return collator.compare(typeLabel(a.type), typeLabel(b.type)) || a.size - b.size
+  }
+
+  return a.size - b.size
+}
+
+export const typeIcons = {
+  archive: 'file-zip',
+  audio: 'file-audio',
+  code: 'file-code',
+  document: 'file-document',
+  image: 'file-image',
+  other: 'file',
+  video: 'file-video',
+}
+
+export function linkTo(item) {
+  return item.type === 'page' ? `x-ray/${item.id}` : item.panel
+}
+
+export function typeLabel(type) {
+  return window.panel.$t(`beebmx.x-ray.type.${type || 'page'}`)
+}
+
+export function getColor(color, opacity = 1) {
   const hsl = getComputedStyle(document.documentElement).getPropertyValue(color).trim()
 
   const { h, s, l } = parseToHsl(hsl)

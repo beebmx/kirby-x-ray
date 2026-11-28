@@ -18,10 +18,31 @@ class ClearCache
             $page ?? $kirby->request()->get('id')
         );
 
-        $hash = (new GetHashBy)($page);
+        $success = $this->remove($kirby, $page);
+
+        if ($page instanceof Page) {
+            foreach ($page->parents() as $parent) {
+                $this->remove($kirby, $parent);
+            }
+
+            $this->remove($kirby, $kirby->site());
+        }
 
         return [
-            'success' => $kirby->cache('beebmx.x-ray')->remove($hash),
+            'success' => $success,
         ];
+    }
+
+    protected function remove(App $kirby, Site|Page $page): bool
+    {
+        $cache = $kirby->cache('beebmx.x-ray');
+        $languages = $kirby->multilang() ? $kirby->languages()->codes() : [null];
+        $removed = false;
+
+        foreach ($languages as $language) {
+            $removed = $cache->remove((new GetHashBy)($page, $language)) || $removed;
+        }
+
+        return $removed;
     }
 }

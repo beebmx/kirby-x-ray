@@ -1,4 +1,5 @@
 import AreaXRayView from './components/Areas/XRayView.vue'
+import './styles/x-ray.css'
 
 window.panel.plugin('beebmx/x-ray', {
   components: {

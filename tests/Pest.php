@@ -1,6 +1,10 @@
 <?php
 
+use Beebmx\KirbyXRay\Actions\GetHashBy;
 use Kirby\Cms\App;
+use Kirby\Cms\Page;
+use Kirby\Cms\Site;
+use Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,7 +17,7 @@ use Kirby\Cms\App;
 |
 */
 
-pest()->extend(Tests\TestCase::class)->in('Feature');
+pest()->extend(TestCase::class)->in('Feature');
 
 /*
 |--------------------------------------------------------------------------
@@ -26,11 +30,12 @@ pest()->extend(Tests\TestCase::class)->in('Feature');
 |
 */
 
-function App(array $roots = [], array $options = []): App
+function App(array $roots = [], array $options = [], array $props = []): App
 {
     App::$enableWhoops = false;
 
     return new App([
+        ...$props,
         'roots' => array_merge([
             'index' => '/dev/null',
             'base' => $base = dirname(__DIR__).'/tests/Fixtures',
@@ -42,4 +47,27 @@ function App(array $roots = [], array $options = []): App
         ], $options),
         'areas' => require dirname(__DIR__).'/extensions/areas.php',
     ]);
+}
+
+/**
+ * The plugin isn't registered in the tests, so its cache
+ * is enabled explicitly and stored in a temporary directory
+ */
+function CachedApp(string $tmp, array $options = [], array $props = []): App
+{
+    return App(
+        roots: [
+            'accounts' => $tmp.'/accounts',
+            'cache' => $tmp.'/cache',
+            'media' => $tmp.'/media',
+            'sessions' => $tmp.'/sessions',
+        ],
+        options: ['cache.beebmx.x-ray' => true, ...$options],
+        props: $props,
+    );
+}
+
+function isCached(App $kirby, Site|Page $page, ?string $language = null): bool
+{
+    return $kirby->cache('beebmx.x-ray')->get((new GetHashBy)($page, $language)) !== null;
 }

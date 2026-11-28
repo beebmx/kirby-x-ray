@@ -26,7 +26,10 @@ phpunit.xml
 
 # kirbyup temp development entry
 /index.dev.mjs
+/index.dev.*
 
 # Fixtures
 /tests/Fixtures/site/plugins
 /tests/Fixtures/site/cache
+/tests/Fixtures/site/accounts
+/tests/Fixtures/site/sessions

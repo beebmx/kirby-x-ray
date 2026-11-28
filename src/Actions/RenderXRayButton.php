@@ -4,7 +4,7 @@ namespace Beebmx\KirbyXRay\Actions;
 
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
-use Kirby\Panel\Ui\Buttons\ViewButton;
+use Kirby\Panel\Ui\Button\ViewButton;
 
 class RenderXRayButton extends ViewButton
 {

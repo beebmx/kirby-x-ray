@@ -18,10 +18,12 @@
 ## Overview
 
 - [1. Installation](#installation)
-- [2. Usage](#usage)
-- [3. Options](#options)
-- [4. License](#license)
-- [5. Credits](#credits)
+- [2. Compatibility](#compatibility)
+- [3. Usage](#usage)
+- [4. Options](#options)
+- [5. Development](#development)
+- [6. License](#license)
+- [7. Credits](#credits)
 
 ## Installation
 
@@ -30,6 +32,20 @@
 ```
 composer require beebmx/kirby-x-ray
 ```
+
+> [!NOTE]
+> `X-Ray` 2.x requires Kirby 6 and PHP 8.4 or newer. If your site still runs Kirby 5, install the `1.x` version:
+>
+> ```
+> composer require beebmx/kirby-x-ray:^1.0
+> ```
+
+## Compatibility
+
+| Version       | Kirby 4 | Kirby 5 | Kirby 6 | PHP  |
+|---------------|:-------:|:-------:|:-------:|------|
+| 2.x           |    ❌    |    ❌    |    ✅    | 8.4+ |
+| 1.0.0 – 1.0.5 |    ❌    |    ✅    |    ❌    | 8.2+ |
 
 ## Usage
 
@@ -86,14 +102,14 @@ permissions:
 
 | Option                       |   Type   |     Default      | Description                                                                                            |
 |:-----------------------------|:--------:|:----------------:|:-------------------------------------------------------------------------------------------------------|
-| beebmx.x-ray.autoclean.files |  `bool`  |       true       | When this option is `true` and a `file` is changed, it will automatically reset the cache of the page. |
-| beebmx.x-ray.autoclean.pages |  `bool`  |       true       | When this option is `true` and a `page` is changed, it will automatically reset the cache of the page. |
+| beebmx.x-ray.autoclean.files |  `bool`  |       true       | When this option is `true` and a `file` is changed, it resets the cache of the page, its parents and the site. |
+| beebmx.x-ray.autoclean.pages |  `bool`  |       true       | When this option is `true` and a `page` is changed, it resets the cache of the page, its parents and the site. |
 | beebmx.x-ray.cache           |  `bool`  |       true       | When this option is `true`, it will cache the data of the `site` and `pages` inspected.                |
 | beebmx.x-ray.icon            | `string` |    x-ray-icon    | With this option, you can change the `default` icon of the area and the buttons.                       |
 | beebmx.x-ray.limit.overview  |  `int`   |        5         | The number of rows displayed in the `overview` section.                                                |
 | beebmx.x-ray.limit.resource  |  `int`   |        10        | The number of rows displayed in the full table (resources) section.                                    |
 | beebmx.x-ray.title           | `string` |      X Ray       | The title of the area.                                                                                 |
-| beebmx.x-ray.overview        |  `enum`  | FilterType::Page | The `default` view in the `overview` section.                                                          |
+| beebmx.x-ray.overview        |  `enum`  | FilterType::Page | The `default` view in the `overview` section. It also accepts `page`, `pages` or `files` as a string.  |
 
 
 Here's an example of a full use of the options from the `config.php` file:
@@ -115,6 +131,24 @@ use Beebmx\KirbyXRay\Enums\FilterType;
     'title' => 'X Ray',
     'overview' => FilterType::Page,
 ],
+```
+
+## Development
+
+The Panel assets are built with [kirbyup](https://github.com/johannschopplich/kirbyup), which requires Node.js 24 or newer.
+
+```
+npm install
+npm run dev     # development server with hot module replacement
+npm run watch   # rebuild on change
+npm run build   # production build
+```
+
+Run the tests and check the code style with:
+
+```
+composer test
+vendor/bin/pint --test
 ```
 
 ## License

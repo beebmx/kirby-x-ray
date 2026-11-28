@@ -25,22 +25,34 @@ class RequestXRayContent
     public function __invoke(Site|Page|string|null $page = null): array
     {
         $page = (new GetPageBy)($page);
-        $hash = (new GetHashBy)($page);
+        $hash = (new GetHashBy)($page, $this->kirby->language()?->code());
 
-        if ($cache = $this->kirby->cache('beebmx.x-ray')->get($hash)) {
-            return $cache;
+        if (! $xray = $this->kirby->cache('beebmx.x-ray')->get($hash)) {
+            $xray = $this->getXRay($page);
+            $this->kirby->cache('beebmx.x-ray')->set(key: $hash, value: $xray);
         }
 
-        $xray = $this->getXRay($page);
-        $this->kirby->cache('beebmx.x-ray')->set(key: $hash, value: $xray);
+        return $this->localize($xray);
+    }
+
+    /**
+     * Adds the Panel labels in the current user's language.
+     * They are added after the cache, so every user gets their own language.
+     */
+    protected function localize(array $xray): array
+    {
+        $xray['page']['label'] = I18n::translate('page');
+        $xray['page']['pages']['title'] = $xray['page']['pages']['label'] = I18n::translate('pages');
+        $xray['page']['files']['title'] = $xray['page']['files']['label'] = I18n::translate('files');
+        $xray['pages'] = array_map(fn (array $child) => $this->localize($child), $xray['pages']);
 
         return $xray;
     }
 
     protected function getXRay(Site|Page $page): array
     {
-        $children = $page->childrenAndDrafts()->map(fn (Page $children) => $this->getXRay($children))->values();
-        $files = $page->files()->map(fn (File $file) => $this->getFile($file))->values();
+        $children = $page->childrenAndDrafts()->values(fn (Page $children) => $this->getXRay($children));
+        $files = $page->files()->values(fn (File $file) => $this->getFile($file));
 
         return [
             'breadcrumb' => $this->getBreadcrumb($page),
@@ -58,22 +70,17 @@ class RequestXRayContent
             'status' => $page instanceof Page ? $page->status() : null,
             'title' => $page->title()->value(),
             'uid' => $page->uid(),
-            'label' => I18n::translate('page'),
             'icon' => 'page',
             'panel' => $page->panel()->url(true),
             'type' => 'page',
             'url' => $page->url(),
             'pages' => [
-                'title' => I18n::translate('pages'),
-                'label' => I18n::translate('pages'),
                 'icon' => 'x-ray-pages',
                 'count' => count($children),
                 'size' => $children_size = $this->getTotalSizeOf($this->getPagesByChildren($children)),
                 'nice' => F::niceSize($children_size),
             ],
             'files' => [
-                'title' => I18n::translate('files'),
-                'label' => I18n::translate('files'),
                 'icon' => 'x-ray-files',
                 'count' => count($files),
                 'size' => $files_size = $this->getTotalSizeOf($files),

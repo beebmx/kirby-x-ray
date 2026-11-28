@@ -23,7 +23,7 @@ class MakeXRayView
                             'cache' => $kirby->option('beebmx.x-ray.cache', true),
                             'overview' => $kirby->option('beebmx.x-ray.limit.overview', 5),
                             'resource' => $kirby->option('beebmx.x-ray.limit.resource', 10),
-                            'view' => $kirby->option('beebmx.x-ray.overview', FilterType::Page)?->value ?: 'page',
+                            'view' => FilterType::resolve($kirby->option('beebmx.x-ray.overview', FilterType::Page))->value,
                             ...$content,
                         ],
 

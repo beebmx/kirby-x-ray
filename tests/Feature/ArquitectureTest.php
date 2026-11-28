@@ -1,13 +1,20 @@
 <?php
 
+use Beebmx\KirbyXRay\Actions\RenderXRayButton;
+
 arch('globals')
     ->expect(['dd', 'dump', 'ray'])
     ->not->toBeUsed();
 
-arch()
-    ->expect('Beebmx\KirbyEnum\Exceptions')
-    ->toHaveSuffix('Exception');
+arch('enums')
+    ->expect('Beebmx\KirbyXRay\Enums')
+    ->toBeEnums();
 
-arch('app')
-    ->expect('App\Actions')
-    ->toBeInvokable();
+arch('actions')
+    ->expect('Beebmx\KirbyXRay\Actions')
+    ->toBeInvokable()
+    ->ignoring(RenderXRayButton::class);
+
+arch('strict panel namespaces')
+    ->expect('Beebmx\KirbyXRay')
+    ->not->toUse('Kirby\Panel\Ui\Buttons');
